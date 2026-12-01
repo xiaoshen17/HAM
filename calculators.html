@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算工具合集 - HAM业余无线电工具站</title>
+    <meta name="description" content="HAM 无线电常用计算器合集：波长与天线振子长度、大圆距离、功率 dBm/dBW 换算、天线增益 dBi/dBd、自由空间路径损耗、EIRP 辐射功率、视距地平线，全部浏览器本地计算。">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://xiaoshen17.github.io/ham/calculators.html">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c 0%, #667eea 45%, #764ba2 100%);
+            min-height: 100vh; padding: 16px; color: #333;
+        }
+        .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 24px 70px rgba(0,0,0,0.35); overflow: hidden; }
+
+        .topnav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 24px; background: rgba(255,255,255,0.08); }
+        .topnav .brand { color: #fff; font-weight: 700; }
+        .back-btn { background: rgba(255,255,255,0.15); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-family: inherit; text-decoration: none; }
+
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 28px 30px; text-align: center; }
+        .header h1 { font-size: 1.7rem; margin-bottom: 8px; }
+        .header p { opacity: 0.95; font-size: 0.92rem; line-height: 1.6; }
+
+        /* tab 横滑 */
+        .tabbar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 18px; background: #f2f4fb; scrollbar-width: thin; }
+        .tab-btn {
+            flex: 0 0 auto; padding: 10px 16px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+            font-weight: 600; font-size: 0.92rem; color: #777; border: none; background: transparent; font-family: inherit; transition: all 0.2s;
+        }
+        .tab-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; box-shadow: 0 4px 14px rgba(102,126,234,0.35); }
+
+        .content { padding: 24px 24px 30px; }
+        .panel { display: none; }
+        .panel.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .field-group { margin-bottom: 18px; }
+        .input-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.93rem; color: #555; }
+        select, input[type="text"], input[type="number"] {
+            width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 10px;
+            font-size: 1rem; background: #fff; font-family: inherit; transition: all 0.2s;
+        }
+        select:focus, input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 4px rgba(102,126,234,0.12); }
+        .row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .row > div { flex: 1; min-width: 200px; }
+
+        .result-card { margin-top: 22px; background: linear-gradient(135deg, #f8f9ff 0%, #f0f1ff 100%); border: 2px solid #dfe0ff; border-radius: 16px; padding: 22px; }
+        .result-title { font-size: 0.9rem; color: #888; margin-bottom: 14px; display: flex; justify-content: space-between; }
+        .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .result-item { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #eee; }
+        .result-item .name { font-size: 0.85rem; color: #888; margin-bottom: 6px; }
+        .result-item .num { font-size: 1.25rem; font-weight: 700; color: #333; }
+        .result-item .unit { font-size: 0.8rem; color: #999; font-weight: 400; }
+        .result-line { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px dashed #e5e5f5; }
+        .result-line:last-child { border-bottom: none; }
+        .result-line .name { font-size: 0.95rem; color: #555; }
+        .result-line .num { font-size: 1.3rem; font-weight: 700; color: #667eea; }
+
+        .slider-row { margin-top: 18px; }
+        .slider-row .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .slider-row .slider-top .label { font-weight: 600; color: #555; }
+        .slider-row .slider-top .val { color: #667eea; font-weight: 700; }
+        input[type="range"] { width: 100%; accent-color: #667eea; }
+        .reset-btn { background: #f0f1ff; color: #667eea; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-family: inherit; }
+
+        .tips { margin-top: 24px; background: #fffbeee0; border-left: 4px solid #ffb74d; border-radius: 10px; padding: 16px 18px; color: #7a5b1e; font-size: 0.88rem; line-height: 1.8; }
+
+        .footer { text-align: center; padding: 18px; color: #888; font-size: 0.85rem; border-top: 1px solid #eee; background: #f5f5f5; line-height: 1.9; }
+        .footer a { color: #667eea; text-decoration: none; margin: 0 6px; }
+
+        @media (max-width: 560px) {
+            .result-grid { grid-template-columns: 1fr; }
+            .row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topnav">
+        <div class="brand">📻 HAM 工具站</div>
+        <a class="back-btn" href="index.html">← 返回首页</a>
+    </div>
+
+    <div class="header">
+        <h1>📐 计算工具合集</h1>
+        <p>波长 · 距离 · 功率 · 增益 · 路径损耗 · 辐射功率 · 视距<br>全部在浏览器本地计算，不上传任何数据</p>
+    </div>
+
+    <div class="tabbar">
+        <button class="tab-btn active" data-panel="wave">📏 波长</button>
+        <button class="tab-btn" data-panel="dist">🧭 大圆距离</button>
+        <button class="tab-btn" data-panel="power">🔌 功率换算</button>
+        <button class="tab-btn" data-panel="gain">📈 增益换算</button>
+        <button class="tab-btn" data-panel="fspl">📉 路径损耗</button>
+        <button class="tab-btn" data-panel="eirp">📡 辐射功率</button>
+        <button class="tab-btn" data-panel="los">👁️ 视距</button>
+    </div>
+
+    <div class="content">
+
+        <!-- ============ 波长 ============ -->
+        <div class="panel active" id="panel-wave">
+            <div class="field-group">
+                <label class="input-label" for="waveFreq">频率输入</label>
+                <div style="position:relative;">
+                    <input type="number" id="waveFreq" step="any" placeholder="输入频率" style="padding-right:70px;">
+                    <span style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#667eea;font-weight:700;">MHz</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title"><span>计算结果</span><span>单位：米</span></div>
+                <div class="result-grid">
+                    <div class="result-item"><div class="name">全波长</div><div class="num" id="wFull">--</div></div>
+                    <div class="result-item"><div class="name">3/4 波长</div><div class="num" id="w34">--</div></div>
+                    <div class="result-item"><div class="name">5/8 波长</div><div class="num" id="w58">--</div></div>
+                    <div class="result-item"><div class="name">1/2 波长</div><div class="num" id="w12">--</div></div>
+                    <div class="result-item"><div class="name">3/8 波长</div><div class="num" id="w38">--</div></div>
+                    <div class="result-item"><div class="name">1/4 波长</div><div class="num" id="w14">--</div></div>
+                </div>
+            </div>
+
+            <div class="slider-row">
+                <div class="slider-top">
+                    <span class="label">缩短系数（天线实际振子 / 自由空间波长）</span>
+                    <span style="display:flex;align-items:center;gap:10px;">
+                        <span class="val" id="shortenVal">1.00</span>
+                        <button class="reset-btn" id="waveReset">重置</button>
+                    </span>
+                </div>
+                <input type="range" id="shorten" min="0.50" max="1.00" step="0.01" value="1">
+            </div>
+
+            <div class="tips">
+                💡 自由空间波长 λ = 300 ÷ 频率(MHz)。实际天线振子长度会受导体粗细、绝缘材料和周围环境影响，通常要再乘一个小于 1 的缩短系数（常见约 0.95），结果仅供制作参考。
+            </div>
+        </div>
+
+        <!-- ============ 大圆距离 ============ -->
+        <div class="panel" id="panel-dist">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label">地点 A · 梅登海德网格（6位）</label>
+                    <input type="text" id="gridA" placeholder="例：OM52JK">
+                </div>
+                <div class="field-group">
+                    <label class="input-label">A 纬度 / 经度（北纬、东经为正）</label>
+                    <div class="row" style="gap:10px;">
+                        <div><input type="number" id="latA" step="any" placeholder="纬度"></div>
+                        <div><input type="number" id="lonA" step="any" placeholder="经度"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label">地点 B · 梅登海德网格（6位）</label>
+                    <input type="text" id="gridB" placeholder="例：ON44WM">
+                </div>
+                <div class="field-group">
+                    <label class="input-label">B 纬度 / 经度（北纬、东经为正）</label>
+                    <div class="row" style="gap:10px;">
+                        <div><input type="number" id="latB" step="any" placeholder="纬度"></div>
+                        <div><input type="number" id="lonB" step="any" placeholder="经度"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-title"><span>两点大圆地表距离</span></div>
+                <div class="result-line"><span class="name">距离</span><span class="num" id="distRes">--</span></div>
+            </div>
+            <div class="tips">
+                💡 可直接输入 6 位梅登海德网格自动解析经纬度，也可手填经纬度。结果为地表大圆距离（公里），不代表实际通信距离，电离层传播会与此有较大差异。
+            </div>
+        </div>
+
+        <!-- ============ 功率换算 ============ -->
+        <div class="panel" id="panel-power">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label" for="powVal">功率数值</label>
+                    <input type="number" id="powVal" step="any" placeholder="输入数值">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="powUnit">单位</label>
+                    <select id="powUnit">
+                        <option value="W">瓦 W</option>
+                        <option value="mW">毫瓦 mW</option>
+                        <option value="dBm">dBm</option>
+                        <option value="dBW">dBW</option>
+                    </select>
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-line"><span class="name">瓦 W</span><span class="num" id="powW">--</span></div>
+                <div class="result-line"><span class="name">毫瓦 mW</span><span class="num" id="powMW">--</span></div>
+                <div class="result-line"><span class="name">dBm</span><span class="num" id="powDBM">--</span></div>
+                <div class="result-line"><span class="name">dBW</span><span class="num" id="powDBW">--</span></div>
+            </div>
+            <div class="tips">
+                💡 dBm = 10·log10(功率 mW)；dBW = 10·log10(功率 W)；0 dBW = 30 dBm。对数单位只表示相对比值，换算时以基准功率为准。
+            </div>
+        </div>
+
+        <!-- ============ 增益换算 ============ -->
+        <div class="panel" id="panel-gain">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label" for="gainVal">天线增益数值</label>
+                    <input type="number" id="gainVal" step="any" placeholder="输入增益">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="gainUnit">参考基准</label>
+                    <select id="gainUnit">
+                        <option value="dBi">dBi（对理想点源）</option>
+                        <option value="dBd">dBd（对半波振子）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-line"><span class="name">dBi</span><span class="num" id="gainDbi">--</span></div>
+                <div class="result-line"><span class="name">dBd</span><span class="num" id="gainDbd">--</span></div>
+            </div>
+            <div class="tips">
+                💡 半波振子相对理想点源的增益为 2.15 dB，因此：dBi = dBd + 2.15；dBd = dBi − 2.15。对比天线增益时务必先统一基准。
+            </div>
+        </div>
+
+        <!-- ============ 自由空间路径损耗 ============ -->
+        <div class="panel" id="panel-fspl">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label" for="fsplDist">通信距离（公里 km）</label>
+                    <input type="number" id="fsplDist" step="any" placeholder="例：10">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="fsplFreq">工作频率（MHz）</label>
+                    <input type="number" id="fsplFreq" step="any" placeholder="例：145">
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-line"><span class="name">自由空间路径损耗 FSPL</span><span class="num" id="fsplRes">--</span></div>
+            </div>
+            <div class="tips">
+                💡 FSPL(dB) = 20·log10(d 公里) + 20·log10(f MHz) + 32.44。这是理想自由空间的损耗，未计入地面反射、遮挡、电离层与多径衰落，实际 UHF/SHF 视距通信还要额外考虑环境损耗。
+            </div>
+        </div>
+
+        <!-- ============ 辐射功率 EIRP ============ -->
+        <div class="panel" id="panel-eirp">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label" for="eirpPower">发射机输出功率（W）</label>
+                    <input type="number" id="eirpPower" step="any" placeholder="例：25">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="eirpLoss">馈线 / 接头损耗（dB）</label>
+                    <input type="number" id="eirpLoss" step="any" placeholder="例：1.5">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="eirpGain">天线增益（dBi）</label>
+                    <input type="number" id="eirpGain" step="any" placeholder="例：3">
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-line"><span class="name">EIRP（等效全向辐射功率）</span><span class="num" id="eirpDbm">--</span></div>
+                <div class="result-line"><span class="name">折合功率</span><span class="num" id="eirpW">--</span></div>
+            </div>
+            <div class="tips">
+                💡 EIRP(dBm) = 发射功率(dBm) − 馈线损耗(dB) + 天线增益(dBi)。EIRP 表示天线最大辐射方向上等效于理想点源辐射的功率，不含天线指向与极化失配影响。
+            </div>
+        </div>
+
+        <!-- ============ 视距地平线 ============ -->
+        <div class="panel" id="panel-los">
+            <div class="row">
+                <div class="field-group">
+                    <label class="input-label" for="losH1">发射天线高度（米）</label>
+                    <input type="number" id="losH1" step="any" placeholder="例：10">
+                </div>
+                <div class="field-group">
+                    <label class="input-label" for="losH2">接收天线高度（米）</label>
+                    <input type="number" id="losH2" step="any" placeholder="例：10">
+                </div>
+            </div>
+            <div class="result-card">
+                <div class="result-line"><span class="name">理论视距距离</span><span class="num" id="losRes">--</span></div>
+            </div>
+            <div class="tips">
+                💡 按 4/3 等效地球半径估算：视距(km) = 3.57 ×（√h1 + √h2），h 单位为米。这只是几何视距，超视距通信依赖电离层反射、中继或卫星，不在本计算范围内。
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div>
+            <a href="index.html">返回首页</a> | <a href="privacy.html">隐私政策</a> | <a href="terms.html">服务条款</a> | <a href="https://xiaoshen17.github.io/zhuanhuanji/">音频转换工具</a>
+        </div>
+        <div>反馈邮箱：3657108690@qq.com</div>
+    </div>
+</div>
+
+<script>
+// ===== tab 切换 =====
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+    });
+});
+
+const fmt = (v, n = 2) => (isFinite(v) ? v.toFixed(n) : '--');
+const num = id => { const el = document.getElementById(id); const v = parseFloat(el.value); return isNaN(v) ? null : v; };
+
+// ===== 波长 =====
+const wFreq = document.getElementById('waveFreq');
+const shorten = document.getElementById('shorten');
+const shortenVal = document.getElementById('shortenVal');
+
+function calcWave() {
+    const f = num('waveFreq');
+    const s = parseFloat(shorten.value);
+    shortenVal.textContent = s.toFixed(2);
+    if (f === null || f <= 0) {
+        ['wFull','w34','w58','w12','w38','w14'].forEach(id => document.getElementById(id).textContent = '--');
+        return;
+    }
+    const lambda = 300 / f * s;
+    document.getElementById('wFull').textContent  = fmt(lambda);
+    document.getElementById('w34').textContent    = fmt(lambda * 3/4);
+    document.getElementById('w58').textContent    = fmt(lambda * 5/8);
+    document.getElementById('w12').textContent    = fmt(lambda * 1/2);
+    document.getElementById('w38').textContent    = fmt(lambda * 3/8);
+    document.getElementById('w14').textContent    = fmt(lambda * 1/4);
+}
+wFreq.addEventListener('input', calcWave);
+shorten.addEventListener('input', calcWave);
+document.getElementById('waveReset').addEventListener('click', () => {
+    wFreq.value = ''; shorten.value = 1; calcWave();
+});
+
+// ===== 大圆距离 =====
+const ACHAR = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function maidenheadToLatLon(grid) {
+    grid = grid.toUpperCase().trim();
+    if (grid.length !== 6) return null;
+    const fLon = ACHAR.indexOf(grid[0]), fLat = ACHAR.indexOf(grid[1]);
+    const sLon = parseInt(grid[2]), sLat = parseInt(grid[3]);
+    const subLon = ACHAR.indexOf(grid[4]), subLat = ACHAR.indexOf(grid[5]);
+    if ([fLon,fLat,sLon,sLat,subLon,subLat].some(x => isNaN(x) || x < 0)) return null;
+    const lon = -180 + fLon*20 + sLon*2 + subLon*(2/24) + (1/24);
+    const lat = -90 + fLat*10 + sLat*1 + subLat*(1/24) + (0.5/24);
+    return { lat, lon };
+}
+function haversine(la1, lo1, la2, lo2) {
+    const R = 6371, rad = d => d * Math.PI / 180;
+    const φ1 = rad(la1), φ2 = rad(la2);
+    const Δφ = rad(la2-la1), Δλ = rad(lo2-lo1);
+    const a = Math.sin(Δφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function fillGrid(which) {
+    const grid = document.getElementById('grid'+which);
+    const pos = maidenheadToLatLon(grid.value);
+    if (pos) {
+        document.getElementById('lat'+which).value = pos.lat.toFixed(4);
+        document.getElementById('lon'+which).value = pos.lon.toFixed(4);
+    }
+}
+function calcDist() {
+    const la = num('latA'), lo = num('lonA'), lb = num('latB'), lob = num('lonB');
+    const res = document.getElementById('distRes');
+    if (la === null || lo === null || lb === null || lob === null) { res.textContent = '--'; return; }
+    res.textContent = haversine(la, lo, lb, lob).toFixed(2) + ' 公里';
+}
+['A','B'].forEach(w => {
+    document.getElementById('grid'+w).addEventListener('input', () => { fillGrid(w); calcDist(); });
+    document.getElementById('lat'+w).addEventListener('input', calcDist);
+    document.getElementById('lon'+w).addEventListener('input', calcDist);
+});
+
+// ===== 功率换算 =====
+function calcPower() {
+    const v = num('powVal'), unit = document.getElementById('powUnit').value;
+    let dbm = null;
+    if (v === null) { setPow(null); return; }
+    if (unit === 'W')       dbm = 10 * Math.log10(v * 1000);
+    else if (unit === 'mW') dbm = 10 * Math.log10(v);
+    else if (unit === 'dBm') dbm = v;
+    else if (unit === 'dBW') dbm = v + 30;
+    setPow(dbm);
+}
+function setPow(dbm) {
+    const w = document.getElementById('powW'), mw = document.getElementById('powMW'),
+          dm = document.getElementById('powDBM'), dw = document.getElementById('powDBW');
+    if (dbm === null || !isFinite(dbm)) { w.textContent = mw.textContent = dm.textContent = dw.textContent = '--'; return; }
+    const watts = Math.pow(10, dbm/10) / 1000;
+    w.textContent  = watts >= 1 ? watts.toFixed(3) + ' W' : (watts*1000).toFixed(1) + ' mW';
+    mw.textContent = (watts*1000).toFixed(1) + ' mW';
+    dm.textContent = dbm.toFixed(2) + ' dBm';
+    dw.textContent = (dbm - 30).toFixed(2) + ' dBW';
+}
+document.getElementById('powVal').addEventListener('input', calcPower);
+document.getElementById('powUnit').addEventListener('change', calcPower);
+
+// ===== 增益换算 =====
+function calcGain() {
+    const v = num('gainVal'), unit = document.getElementById('gainUnit').value;
+    const dbi = document.getElementById('gainDbi'), dbd = document.getElementById('gainDbd');
+    if (v === null) { dbi.textContent = dbd.textContent = '--'; return; }
+    if (unit === 'dBi') { dbi.textContent = v.toFixed(2) + ' dBi'; dbd.textContent = (v - 2.15).toFixed(2) + ' dBd'; }
+    else { dbd.textContent = v.toFixed(2) + ' dBd'; dbi.textContent = (v + 2.15).toFixed(2) + ' dBi'; }
+}
+document.getElementById('gainVal').addEventListener('input', calcGain);
+document.getElementById('gainUnit').addEventListener('change', calcGain);
+
+// ===== 自由空间路径损耗 =====
+function calcFspl() {
+    const d = num('fsplDist'), f = num('fsplFreq');
+    const res = document.getElementById('fsplRes');
+    if (d === null || f === null || d <= 0 || f <= 0) { res.textContent = '--'; return; }
+    const fspl = 20*Math.log10(d) + 20*Math.log10(f) + 32.44;
+    res.textContent = fspl.toFixed(2) + ' dB';
+}
+document.getElementById('fsplDist').addEventListener('input', calcFspl);
+document.getElementById('fsplFreq').addEventListener('input', calcFspl);
+
+// ===== EIRP =====
+function calcEirp() {
+    const p = num('eirpPower'), loss = num('eirpLoss'), gain = num('eirpGain');
+    const dbmEl = document.getElementById('eirpDbm'), wEl = document.getElementById('eirpW');
+    if (p === null || loss === null || gain === null || p <= 0) { dbmEl.textContent = wEl.textContent = '--'; return; }
+    const pDbm = 10 * Math.log10(p * 1000);
+    const eDbm = pDbm - loss + gain;
+    const eW = Math.pow(10, eDbm/10) / 1000;
+    dbmEl.textContent = eDbm.toFixed(2) + ' dBm';
+    wEl.textContent = eW >= 1 ? eW.toFixed(3) + ' W' : (eW*1000).toFixed(1) + ' mW';
+}
+['eirpPower','eirpLoss','eirpGain'].forEach(id => document.getElementById(id).addEventListener('input', calcEirp));
+
+// ===== 视距 =====
+function calcLos() {
+    const h1 = num('losH1'), h2 = num('losH2');
+    const res = document.getElementById('losRes');
+    if (h1 === null || h2 === null || h1 < 0 || h2 < 0) { res.textContent = '--'; return; }
+    const d = 3.57 * (Math.sqrt(h1) + Math.sqrt(h2));
+    res.textContent = d.toFixed(2) + ' 公里';
+}
+document.getElementById('losH1').addEventListener('input', calcLos);
+document.getElementById('losH2').addEventListener('input', calcLos);
+</script>
+</body>
+</html>
